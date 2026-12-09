@@ -75,6 +75,7 @@ button{
  font-family:Tahoma,Arial,sans-serif;
  font-weight:bold;font-size:clamp(8px,1.65vw,19px);
  white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.35;
 }
 .rnumber{left:3%;top:34%;width:27%;text-align:center}
 .rdate{left:69%;top:34%;width:20%;text-align:center}
@@ -93,12 +94,15 @@ button{
 .receipt-heading{
  color:#98702b;font-weight:bold;margin:18px 0 10px;
 }
+#viewInfo{display:none}
 footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
+@media(max-width:420px){
+ .printtext{font-size:clamp(7px,1.65vw,12px)}
+}
 </style>
 </head>
 
 <body>
-
 <header>
 <h2>ركن الضيافة</h2>
 <p>نظام إدارة سندات القبض</p>
@@ -110,113 +114,108 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
 </div>
 
 <main>
-
 <section id="home">
-<div class="menu">
-<div class="card" onclick="newReceipt()">
-<div class="ico">🧾</div>
-<h3>سند قبض</h3>
-</div>
-<div class="card" onclick="showArchive()">
-<div class="ico">📁</div>
-<h3>المحفوظات</h3>
-</div>
-</div>
+ <div class="menu">
+  <div class="card" onclick="newReceipt()">
+   <div class="ico">🧾</div>
+   <h3>سند قبض</h3>
+  </div>
+  <div class="card" onclick="showArchive()">
+   <div class="ico">📁</div>
+   <h3>المحفوظات</h3>
+  </div>
+ </div>
 </section>
 
 <section id="editor" class="hidden">
-<div class="panel">
-<h3 class="section">بيانات سند القبض</h3>
+ <div class="panel">
+  <h3 class="section">بيانات سند القبض</h3>
 
-<label>رقم السند</label>
-<input id="number" readonly>
+  <label>رقم السند</label>
+  <input id="number" readonly>
 
-<label>التاريخ</label>
-<input id="date" type="date">
+  <label>التاريخ</label>
+  <input id="date" type="date">
 
-<label>استلمنا من الأخ</label>
-<input id="name" placeholder="اسم الشخص">
+  <label>استلمنا من الأخ</label>
+  <input id="name" placeholder="اسم الشخص">
 
-<label>مبلغ وقدره</label>
-<input id="amount" placeholder="المبلغ بالأرقام">
+  <label>مبلغ وقدره</label>
+  <input id="amount" placeholder="المبلغ بالأرقام" inputmode="decimal">
 
-<label>طريقة الاستلام</label>
-<select id="method">
-<option value="نقداً">نقداً</option>
-<option value="تحويل">تحويل</option>
-</select>
+  <label>طريقة الاستلام</label>
+  <select id="method">
+   <option value="نقداً">نقداً</option>
+   <option value="تحويل">تحويل</option>
+  </select>
 
-<label>وذلك مقابل</label>
-<textarea id="reason" placeholder="تفاصيل سبب استلام المبلغ"></textarea>
+  <label>وذلك مقابل</label>
+  <textarea id="reason" placeholder="تفاصيل سبب استلام المبلغ"></textarea>
 
-<label>توقيع المستلم</label>
-<input id="signature" placeholder="اسم المستلم أو توقيعه">
+  <label>توقيع المستلم</label>
+  <input id="signature" placeholder="اسم المستلم أو توقيعه">
 
-<div class="buttons">
-<button class="primary" onclick="saveReceipt()">حفظ السند</button>
-<button class="secondary" onclick="goHome()">رجوع</button>
-</div>
-</div>
+  <div class="buttons">
+   <button class="primary" onclick="saveReceipt()">حفظ السند</button>
+   <button class="secondary" onclick="goHome()">رجوع</button>
+  </div>
+ </div>
 
-<h3 class="section">معاينة السند</h3>
+ <h3 class="section">معاينة السند</h3>
+ <div id="receipt" class="receipt">
+  <div class="printtext rnumber" id="pnumber"></div>
+  <div class="printtext rdate" id="pdate"></div>
+  <div class="printtext rname" id="pname"></div>
+  <div class="printtext ramount" id="pamount"></div>
+  <div class="printtext rmethod" id="pmethod"></div>
+  <div class="printtext rreason" id="preason"></div>
+  <div class="printtext rsignature" id="psignature"></div>
+ </div>
 
-<div id="receipt" class="receipt">
-<div class="printtext rnumber" id="pnumber"></div>
-<div class="printtext rdate" id="pdate"></div>
-<div class="printtext rname" id="pname"></div>
-<div class="printtext ramount" id="pamount"></div>
-<div class="printtext rmethod" id="pmethod"></div>
-<div class="printtext rreason" id="preason"></div>
-<div class="printtext rsignature" id="psignature"></div>
-</div>
-
-<div class="buttons">
-<button class="primary" onclick="sharePDF()">مشاركة PDF</button>
-<button class="secondary" onclick="newReceipt()">إضافة سند جديد</button>
-</div>
+ <div class="buttons">
+  <button class="primary" onclick="sharePDF()">مشاركة PDF</button>
+  <button class="secondary" onclick="newReceipt()">إضافة سند جديد</button>
+ </div>
 </section>
 
 <section id="archive" class="hidden">
-<div class="panel">
-<h3 class="section">المحفوظات</h3>
-<div id="archiveList"></div>
-<div class="buttons">
-<button class="secondary" onclick="goHome()">الرئيسية</button>
-<button class="primary" onclick="newReceipt()">إضافة سند جديد</button>
-</div>
-</div>
+ <div class="panel">
+  <h3 class="section">المحفوظات</h3>
+  <div id="archiveList"></div>
+  <div class="buttons">
+   <button class="secondary" onclick="goHome()">الرئيسية</button>
+   <button class="primary" onclick="newReceipt()">إضافة سند جديد</button>
+  </div>
+ </div>
 </section>
 
 <section id="view" class="hidden">
-<div class="panel">
-<h3 class="section">تفاصيل السند المحفوظ</h3>
-<div id="viewInfo"></div>
+ <div class="panel">
+  <h3 class="section">تفاصيل السند المحفوظ</h3>
+  <div id="viewInfo"></div>
 
-<h3 class="receipt-heading">صورة سند القبض الأصلي</h3>
+  <h3 class="receipt-heading">صورة سند القبض الأصلي</h3>
+  <div id="viewReceipt" class="receipt">
+   <div class="printtext rnumber" id="vnumber"></div>
+   <div class="printtext rdate" id="vdate"></div>
+   <div class="printtext rname" id="vname"></div>
+   <div class="printtext ramount" id="vamount"></div>
+   <div class="printtext rmethod" id="vmethod"></div>
+   <div class="printtext rreason" id="vreason"></div>
+   <div class="printtext rsignature" id="vsignature"></div>
+  </div>
 
-<div id="viewReceipt" class="receipt">
-<div class="printtext rnumber" id="vnumber"></div>
-<div class="printtext rdate" id="vdate"></div>
-<div class="printtext rname" id="vname"></div>
-<div class="printtext ramount" id="vamount"></div>
-<div class="printtext rmethod" id="vmethod"></div>
-<div class="printtext rreason" id="vreason"></div>
-<div class="printtext rsignature" id="vsignature"></div>
-</div>
-
-<div class="buttons">
-<button class="primary" onclick="editCurrent()">تعديل السند</button>
-<button class="secondary" onclick="sharePDF()">مشاركة PDF</button>
-<button class="secondary" onclick="showArchive()">المحفوظات</button>
-</div>
-</div>
+  <div class="buttons">
+   <button class="primary" onclick="editCurrent()">تعديل السند</button>
+   <button class="secondary" onclick="sharePDF()">مشاركة PDF</button>
+   <button class="secondary" onclick="showArchive()">المحفوظات</button>
+  </div>
+ </div>
 </section>
-
 </main>
 
 <footer>
-ركن الضيافة
-<br>
+ركن الضيافة<br>
 ڴــ͢ـ℘ــ͢ࢪي٘مۘ الٖـشِࢪع⃝بٰي٘
 </footer>
 
@@ -228,9 +227,7 @@ let receipts=[];
 try{
  receipts=JSON.parse(localStorage.getItem(KEY)||'[]');
  if(!Array.isArray(receipts))receipts=[];
-}catch(e){
- receipts=[];
-}
+}catch(e){receipts=[];}
 
 let currentId=null;
 let currentNumber=null;
@@ -296,7 +293,6 @@ function renderReceipt(prefix,v){
   reason:v.reason,
   signature:v.signature
  };
-
  Object.keys(fields).forEach(k=>{
   const target=el(prefix+k);
   if(target)target.textContent=fields[k]||'';
@@ -304,12 +300,10 @@ function renderReceipt(prefix,v){
 }
 
 function updatePreview(){
- const v=values();
- renderReceipt('p',v);
+ renderReceipt('p',values());
 }
 
-['date','name','amount','method','reason','signature']
-.forEach(id=>{
+['date','name','amount','method','reason','signature'].forEach(id=>{
  el(id).addEventListener('input',updatePreview);
 });
 
@@ -351,9 +345,7 @@ function showArchive(){
  const list=el('archiveList');
  list.innerHTML='';
 
- receipts.slice()
- .sort((a,b)=>Number(b.number)-Number(a.number))
- .forEach(r=>{
+ receipts.slice().sort((a,b)=>Number(b.number)-Number(a.number)).forEach(r=>{
   const item=document.createElement('div');
   item.className='archive-item';
 
@@ -375,10 +367,7 @@ function showArchive(){
   list.appendChild(item);
  });
 
- if(!receipts.length){
-  list.textContent='لا توجد سندات محفوظة حتى الآن';
- }
-
+ if(!receipts.length)list.textContent='لا توجد سندات محفوظة حتى الآن';
  page('archive');
 }
 
@@ -389,32 +378,13 @@ function openReceipt(id){
  currentId=r.id;
  currentNumber=r.number;
 
- // تعبئة البيانات وعرض السند الأصلي
  el('number').value=r.number;
- ['date','name','amount','method','reason','signature']
- .forEach(k=>el(k).value=r[k]||'');
-
- updatePreview();
-
- // عرض نسخة السند داخل صفحة التفاصيل
- renderReceipt('v',{
-  number:r.number,
-  date:r.date,
-  name:r.name,
-  amount:r.amount,
-  method:r.method,
-  reason:r.reason,
-  signature:r.signature
+ ['date','name','amount','method','reason','signature'].forEach(k=>{
+  el(k).value=r[k]||'';
  });
 
- el('viewInfo').textContent=
- 'رقم السند: '+r.number+
- ' | الاسم: '+r.name+
- ' | المبلغ: '+r.amount+
- ' | التاريخ: '+r.date+
- ' | الطريقة: '+r.method+
- ' | البيان: '+r.reason;
-
+ updatePreview();
+ renderReceipt('v',r);
  page('view');
 }
 
@@ -424,18 +394,27 @@ function editCurrent(){
 
  currentNumber=r.number;
  el('number').value=r.number;
-
- ['date','name','amount','method','reason','signature']
- .forEach(k=>el(k).value=r[k]||'');
-
+ ['date','name','amount','method','reason','signature'].forEach(k=>{
+  el(k).value=r[k]||'';
+ });
  updatePreview();
  page('editor');
 }
 
+function blobToBase64(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const result=String(reader.result||'');
+   resolve(result.substring(result.indexOf(',')+1));
+  };
+  reader.onerror=reject;
+  reader.readAsDataURL(blob);
+ });
+}
+
 async function sharePDF(){
- const node=activePage==='view'
-  ?el('viewReceipt')
-  :el('receipt');
+ const node=activePage==='view'?el('viewReceipt'):el('receipt');
 
  if(!currentNumber){
   alert('افتح سنداً أولاً');
@@ -450,37 +429,36 @@ async function sharePDF(){
   const canvas=await html2canvas(node,{
    scale:2,
    backgroundColor:'#ffffff',
-   useCORS:true
+   useCORS:true,
+   allowTaint:false
   });
 
   const {jsPDF}=window.jspdf;
   const pdf=new jsPDF('landscape','mm','a4');
-
   const img=canvas.toDataURL('image/jpeg',0.98);
-  pdf.addImage(img,'JPEG',0,0,297,198);
+  pdf.addImage(img,'JPEG',0,6,297,198);
 
   const blob=pdf.output('blob');
   const filename='سند-قبض-'+currentNumber+'.pdf';
-  const file=new File([blob],filename,{
-   type:'application/pdf'
-  });
 
-  // المشاركة المباشرة إذا كان الجهاز يدعم مشاركة الملفات
-  if(navigator.share && navigator.canShare &&
-     navigator.canShare({files:[file]})){
-   await navigator.share({
-    files:[file],
-    title:'سند قبض ركن الضيافة'
-   });
-  }else{
-   // تنزيل الملف إذا لم تكن المشاركة المباشرة متاحة
-   pdf.save(filename);
-   alert('تم تجهيز ملف PDF. إذا لم يفتح واتساب تلقائياً، افتح التنزيلات وأرفق ملف السند في واتساب.');
+  // المشاركة من داخل تطبيق أندرويد
+  if(window.Android&&typeof window.Android.sharePdf==='function'){
+   const base64=await blobToBase64(blob);
+   window.Android.sharePdf(base64,filename);
+   return;
   }
 
+  // المشاركة في المتصفحات التي تدعم مشاركة الملفات
+  const file=new File([blob],filename,{type:'application/pdf'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'سند قبض ركن الضيافة'});
+  }else{
+   pdf.save(filename);
+   alert('تم تجهيز ملف PDF. ستجده في التنزيلات ويمكنك إرساله عبر واتساب.');
+  }
  }catch(e){
-  alert('تعذر إنشاء أو مشاركة PDF. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.');
   console.error(e);
+  alert('تعذر إنشاء ملف PDF. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.');
  }
 }
 
@@ -490,6 +468,5 @@ function goHome(){
 
 page('home');
 </script>
-
 </body>
 </html>
