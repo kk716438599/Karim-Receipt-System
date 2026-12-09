@@ -21,7 +21,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -36,6 +35,7 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xhdpi
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
+          mkdir -p app/src/main/res/xml
 
           cp index.html app/src/main/assets/index.html
           cp IMG-20261209-WA0019.jpg app/src/main/assets/
@@ -79,21 +79,37 @@ jobs:
                   applicationId 'com.karim.receipt'
                   minSdk 23
                   targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 2
+                  versionName '1.1'
               }
+          }
+
+          dependencies {
+              implementation 'androidx.core:core:1.15.0'
           }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+
               <application
                   android:label="ركن الضيافة"
                   android:icon="@mipmap/ic_launcher"
                   android:allowBackup="true"
                   android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+                  <provider
+                      android:name="androidx.core.content.FileProvider"
+                      android:authorities="${applicationId}.provider"
+                      android:exported="false"
+                      android:grantUriPermissions="true">
+                      <meta-data
+                          android:name="android.support.FILE_PROVIDER_PATHS"
+                          android:resource="@xml/file_paths"/>
+                  </provider>
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -107,6 +123,15 @@ jobs:
           </manifest>
           EOF
 
+          cat > app/src/main/res/xml/file_paths.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+              <cache-path
+                  name="shared_pdfs"
+                  path="shared_pdfs/"/>
+          </paths>
+          EOF
+
           cat > app/src/main/java/com/karim/receipt/MainActivity.java <<'EOF'
           package com.karim.receipt;
 
@@ -117,12 +142,84 @@ jobs:
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.DownloadListener;
+          import android.webkit.JavascriptInterface;
           import android.app.DownloadManager;
           import android.net.Uri;
           import android.os.Environment;
+          import android.content.Intent;
+          import android.content.ClipData;
+          import android.widget.Toast;
+          import android.util.Base64;
+          import androidx.core.content.FileProvider;
+          import java.io.File;
+          import java.io.FileOutputStream;
 
           public class MainActivity extends Activity {
               WebView webView;
+
+              public class AndroidShareBridge {
+                  @JavascriptInterface
+                  public void sharePdf(String base64, String filename) {
+                      try {
+                          byte[] data = Base64.decode(base64, Base64.DEFAULT);
+
+                          File folder = new File(getCacheDir(), "shared_pdfs");
+                          if (!folder.exists() && !folder.mkdirs()) {
+                              throw new Exception("Cannot create PDF folder");
+                          }
+
+                          String safeName = filename.replaceAll("[^\\p{L}\\p{N}._-]", "_");
+                          if (!safeName.toLowerCase().endsWith(".pdf")) {
+                              safeName += ".pdf";
+                          }
+
+                          File pdfFile = new File(folder, safeName);
+                          FileOutputStream output = new FileOutputStream(pdfFile);
+                          output.write(data);
+                          output.flush();
+                          output.close();
+
+                          Uri uri = FileProvider.getUriForFile(
+                              MainActivity.this,
+                              getPackageName() + ".provider",
+                              pdfFile
+                          );
+
+                          runOnUiThread(() -> {
+                              try {
+                                  Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                                  sendIntent.setType("application/pdf");
+                                  sendIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                                  sendIntent.setClipData(
+                                      ClipData.newUri(getContentResolver(), "PDF", uri)
+                                  );
+                                  sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                                  Intent chooser = Intent.createChooser(
+                                      sendIntent,
+                                      "إرسال سند القبض"
+                                  );
+                                  startActivity(chooser);
+                              } catch (Exception e) {
+                                  Toast.makeText(
+                                      MainActivity.this,
+                                      "تعذر فتح قائمة المشاركة",
+                                      Toast.LENGTH_LONG
+                                  ).show();
+                              }
+                          });
+
+                      } catch (Exception e) {
+                          runOnUiThread(() ->
+                              Toast.makeText(
+                                  MainActivity.this,
+                                  "تعذر تجهيز ملف PDF للمشاركة",
+                                  Toast.LENGTH_LONG
+                              ).show()
+                          );
+                      }
+                  }
+              }
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -138,20 +235,29 @@ jobs:
                   settings.setAllowFileAccess(true);
                   settings.setAllowContentAccess(true);
 
+                  webView.addJavascriptInterface(new AndroidShareBridge(), "Android");
                   webView.setWebViewClient(new WebViewClient());
                   webView.setWebChromeClient(new WebChromeClient());
 
                   webView.setDownloadListener(new DownloadListener() {
                       @Override
-                      public void onDownloadStart(String url, String userAgent,
-                          String contentDisposition, String mimeType, long contentLength) {
+                      public void onDownloadStart(
+                          String url,
+                          String userAgent,
+                          String contentDisposition,
+                          String mimeType,
+                          long contentLength
+                      ) {
                           DownloadManager.Request request =
                               new DownloadManager.Request(Uri.parse(url));
                           request.setMimeType(mimeType);
                           request.setNotificationVisibility(
-                              DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                              DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                          );
                           request.setDestinationInExternalPublicDir(
-                              Environment.DIRECTORY_DOWNLOADS, "Rukn-Receipt.pdf");
+                              Environment.DIRECTORY_DOWNLOADS,
+                              "Rukn-Receipt.pdf"
+                          );
                           DownloadManager manager =
                               (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
                           manager.enqueue(request);
@@ -163,7 +269,7 @@ jobs:
 
               @Override
               public void onBackPressed() {
-                  if (webView.canGoBack()) {
+                  if (webView != null && webView.canGoBack()) {
                       webView.goBack();
                   } else {
                       super.onBackPressed();
@@ -178,6 +284,7 @@ jobs:
           python3 - <<'PY'
           from PIL import Image
           import os
+
           source = Image.open("rukn-logo.png").convert("RGBA")
           sizes = {
               "mdpi": 48,
@@ -186,6 +293,7 @@ jobs:
               "xxhdpi": 144,
               "xxxhdpi": 192
           }
+
           for density, size in sizes.items():
               folder = f"app/src/main/res/mipmap-{density}"
               os.makedirs(folder, exist_ok=True)
