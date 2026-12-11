@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#a77b32">
 <title>ركن الضيافة</title>
-<script src="html2canvas.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f7f3e9;color:#302719;font-family:Tahoma,Arial,sans-serif}
@@ -69,7 +68,7 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
 </head>
 <body>
 <header><h2>ركن الضيافة</h2><p>نظام إدارة سندات القبض</p></header>
-<div class="brand">إعداد وبرمجة<br>ڴـــࢪي٘مۘ الٖـشِࢪعبٰي٘</div>
+<div class="brand">إعداد وبرمجة<br>ڴـــــࢪي٘مۘ الٖـشِࢪعبٰي٘</div>
 <main>
 <section id="home">
  <div class="menu">
@@ -127,7 +126,7 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
  </div>
 </section>
 </main>
-<footer>ركن الضيافة<br>ڴـــࢪي٘مۘ الٖـشِࢪعبٰي٘</footer>
+<footer>ركن الضيافة<br>ڴــــࢪي٘مۘ الٖـشِࢪعبٰي٘</footer>
 <script>
 const KEY='rukn_receipts_v1',NUMKEY='rukn_next_number';
 let receipts=[];
@@ -174,25 +173,72 @@ function editCurrent(){
  const r=receipts.find(x=>x.id===currentId);if(!r)return;currentNumber=r.number;el('number').value=r.number;
  ['date','name','amount','method','reason','signature'].forEach(k=>el(k).value=r[k]||'');updatePreview();page('editor');
 }
-async function makeReceiptImage(){
+let receiptRestoreState=null;
+window.restoreReceiptAfterSave=function(ok){
+ if(receiptRestoreState){
+  const st=receiptRestoreState;
+  st.node.setAttribute('style',st.nodeStyle===null?'':st.nodeStyle);
+  st.body.setAttribute('style',st.bodyStyle===null?'':st.bodyStyle);
+  st.children.forEach(x=>{
+   if(x.styleValue===null)x.el.removeAttribute('style');
+   else x.el.setAttribute('style',x.styleValue);
+  });
+  receiptRestoreState=null;
+ }
+ if(ok)alert('تم حفظ صورة السند في معرض الصور داخل مجلد Rukn Al Diyafa');
+};
+function saveReceiptImage(){
  const node=activePage==='view'?el('viewReceipt'):el('receipt');
- if(!currentNumber)throw new Error('افتح سنداً أولاً');
- if(typeof window.html2canvas!=='function')throw new Error('مكتبة تصوير السند غير موجودة داخل التطبيق.');
- if(document.fonts&&document.fonts.ready)await document.fonts.ready;
- await new Promise(resolve=>setTimeout(resolve,350));
- const canvas=await html2canvas(node,{scale:3,backgroundColor:'#ffffff',useCORS:false,allowTaint:false,logging:false,removeContainer:true});
- return canvas.toDataURL('image/png').split(',')[1];
-}
-async function saveReceiptImage(){
+ if(!currentNumber){alert('افتح سنداً أولاً');return;}
+ if(!window.Android||typeof window.Android.saveReceiptImage!=='function'){
+  alert('ميزة حفظ الصورة غير متوفرة. ثبّت النسخة الجديدة من التطبيق بعد تحديث ملف البناء.');
+  return;
+ }
  try{
-  const base64=await makeReceiptImage();
-  if(window.Android&&typeof window.Android.saveReceiptImage==='function'){
-   window.Android.saveReceiptImage(base64,'Rukn-Al-Diyafa-'+currentNumber+'.png');
-  }else{
-   const a=document.createElement('a');a.href='data:image/png;base64,'+base64;a.download='Rukn-Al-Diyafa-'+currentNumber+'.png';document.body.appendChild(a);a.click();a.remove();
-   alert('إذا لم يبدأ الحفظ تلقائياً، يلزم تحديث APK لدعم الحفظ داخل صور الهاتف.');
+  const children=Array.from(document.body.children);
+  receiptRestoreState={
+   node:node,nodeStyle:node.getAttribute('style'),
+   body:document.body,bodyStyle:document.body.getAttribute('style'),
+   children:[]
+  };
+  let child=node;
+  let parent=node.parentElement;
+  while(parent){
+   Array.from(parent.children).forEach(sibling=>{
+    if(sibling!==child){
+     receiptRestoreState.children.push({el:sibling,styleValue:sibling.getAttribute('style')});
+     sibling.style.display='none';
+    }
+   });
+   if(parent===document.body)break;
+   child=parent;
+   parent=parent.parentElement;
   }
- }catch(e){console.error(e);alert('تعذر تجهيز صورة السند: '+(e.message||e));}
+  document.body.style.margin='0';
+  document.body.style.padding='0';
+  document.body.style.background='#ffffff';
+  node.style.position='fixed';
+  node.style.left='0';
+  node.style.top='0';
+  node.style.width='100vw';
+  node.style.height='auto';
+  node.style.maxWidth='none';
+  node.style.margin='0';
+  node.style.zIndex='999999';
+  node.style.display='block';
+  window.scrollTo(0,0);
+  setTimeout(()=>{
+   const rect=node.getBoundingClientRect();
+   window.Android.saveReceiptImage(
+    'Rukn-Al-Diyafa-'+currentNumber+'.png',
+    window.innerWidth,
+    rect.height
+   );
+  },350);
+ }catch(e){
+  window.restoreReceiptAfterSave(false);
+  alert('تعذر تجهيز صورة السند: '+(e.message||e));
+ }
 }
 function goHome(){page('home');}
 page('home');
