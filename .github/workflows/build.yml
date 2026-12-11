@@ -1,4 +1,3 @@
-
 name: Build Rukn Al Diyafa APK
 
 on:
@@ -35,13 +34,10 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xhdpi
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
-          mkdir -p app/src/main/res/xml
 
           cp index.html app/src/main/assets/index.html
           cp IMG-20261209-WA0019.jpg app/src/main/assets/
           cp rukn-logo.png app/src/main/assets/
-
-          curl -fL https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js -o app/src/main/assets/html2canvas.min.js
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -81,61 +77,32 @@ jobs:
                   applicationId 'com.karim.receipt'
                   minSdk 23
                   targetSdk 35
-                  versionCode 3
-                  versionName '1.2'
+                  versionCode 4
+                  versionName '1.3'
               }
-          }
-
-          dependencies {
-              implementation 'androidx.core:core:1.15.0'
           }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
               <uses-permission android:name="android.permission.INTERNET"/>
-
               <application
                   android:label="ركن الضيافة"
                   android:icon="@mipmap/ic_launcher"
                   android:allowBackup="true"
                   android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
-
-                  <provider
-                      android:name="androidx.core.content.FileProvider"
-                      android:authorities="${applicationId}.provider"
-                      android:exported="false"
-                      android:grantUriPermissions="true">
-
-                      <meta-data
-                          android:name="android.support.FILE_PROVIDER_PATHS"
-                          android:resource="@xml/file_paths"/>
-                  </provider>
-
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
                       android:configChanges="orientation|screenSize|keyboardHidden">
-
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
                   </activity>
-
               </application>
           </manifest>
-          EOF
-
-          cat > app/src/main/res/xml/file_paths.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <paths xmlns:android="http://schemas.android.com/apk/res/android">
-              <cache-path
-                  name="shared_pdfs"
-                  path="shared_pdfs/"/>
-          </paths>
           EOF
 
           cat > app/src/main/java/com/karim/receipt/MainActivity.java <<'EOF'
@@ -143,177 +110,124 @@ jobs:
 
           import android.app.Activity;
           import android.os.Bundle;
+          import android.os.Build;
+          import android.os.Environment;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.JavascriptInterface;
-          import android.content.Intent;
-          import android.content.ClipData;
           import android.graphics.Bitmap;
-          import android.graphics.BitmapFactory;
           import android.graphics.Canvas;
-          import android.graphics.Paint;
-          import android.graphics.Rect;
-          import android.graphics.pdf.PdfDocument;
+          import android.content.ContentValues;
+          import android.provider.MediaStore;
           import android.net.Uri;
-          import android.util.Base64;
           import android.widget.Toast;
-
-          import androidx.core.content.FileProvider;
 
           import java.io.File;
           import java.io.FileOutputStream;
+          import java.io.OutputStream;
 
           public class MainActivity extends Activity {
-
               private WebView webView;
 
-              public class AndroidShareBridge {
-
+              public class AndroidImageBridge {
                   @JavascriptInterface
-                  public void shareReceiptPng(String base64, String filename) {
-
-                      try {
-                          byte[] imageBytes = Base64.decode(base64, Base64.DEFAULT);
-                          Bitmap bitmap = BitmapFactory.decodeByteArray(
-                              imageBytes, 0, imageBytes.length
-                          );
-
-                          if (bitmap == null) {
-                              throw new Exception("Invalid receipt image");
-                          }
-
-                          File folder = new File(getCacheDir(), "shared_pdfs");
-
-                          if (!folder.exists() && !folder.mkdirs()) {
-                              bitmap.recycle();
-                              throw new Exception("Cannot create folder");
-                          }
-
-                          String safeName = filename.replaceAll(
-                              "[^a-zA-Z0-9._-]", "_"
-                          );
-
-                          if (!safeName.toLowerCase().endsWith(".pdf")) {
-                              safeName += ".pdf";
-                          }
-
-                          File pdfFile = new File(folder, safeName);
-
-                          PdfDocument document = new PdfDocument();
-
-                          int pageWidth = 842;
-                          int pageHeight = 595;
-
-                          PdfDocument.PageInfo pageInfo =
-                              new PdfDocument.PageInfo.Builder(
-                                  pageWidth, pageHeight, 1
-                              ).create();
-
-                          PdfDocument.Page page = document.startPage(pageInfo);
-
-                          Canvas canvas = page.getCanvas();
-                          canvas.drawColor(android.graphics.Color.WHITE);
-
-                          float ratio = Math.min(
-                              (float) pageWidth / bitmap.getWidth(),
-                              (float) pageHeight / bitmap.getHeight()
-                          );
-
-                          int drawWidth = Math.round(bitmap.getWidth() * ratio);
-                          int drawHeight = Math.round(bitmap.getHeight() * ratio);
-
-                          int left = (pageWidth - drawWidth) / 2;
-                          int top = (pageHeight - drawHeight) / 2;
-
-                          Rect destination = new Rect(
-                              left,
-                              top,
-                              left + drawWidth,
-                              top + drawHeight
-                          );
-
-                          Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                          paint.setFilterBitmap(true);
-
-                          canvas.drawBitmap(
-                              bitmap,
-                              null,
-                              destination,
-                              paint
-                          );
-
-                          document.finishPage(page);
-
-                          FileOutputStream output = new FileOutputStream(pdfFile);
-                          document.writeTo(output);
-                          output.flush();
-                          output.close();
-
-                          document.close();
-                          bitmap.recycle();
-
-                          Uri uri = FileProvider.getUriForFile(
-                              MainActivity.this,
-                              getPackageName() + ".provider",
-                              pdfFile
-                          );
-
-                          runOnUiThread(() -> {
-                              try {
-                                  Intent sendIntent =
-                                      new Intent(Intent.ACTION_SEND);
-
-                                  sendIntent.setType("application/pdf");
-                                  sendIntent.putExtra(
-                                      Intent.EXTRA_STREAM, uri
-                                  );
-
-                                  sendIntent.setClipData(
-                                      ClipData.newUri(
-                                          getContentResolver(),
-                                          "سند القبض",
-                                          uri
-                                      )
-                                  );
-
-                                  sendIntent.addFlags(
-                                      Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                  );
-
-                                  Intent chooser = Intent.createChooser(
-                                      sendIntent,
-                                      "مشاركة سند القبض"
-                                  );
-
-                                  startActivity(chooser);
-
-                              } catch (Exception e) {
-                                  Toast.makeText(
-                                      MainActivity.this,
-                                      "تعذر فتح قائمة المشاركة",
-                                      Toast.LENGTH_LONG
-                                  ).show();
+                  public void saveReceiptImage(String filename, float cssWidth, float cssHeight) {
+                      runOnUiThread(() -> webView.postDelayed(() -> {
+                          Bitmap full = null;
+                          Bitmap cropped = null;
+                          try {
+                              int viewWidth = webView.getWidth();
+                              int viewHeight = webView.getHeight();
+                              if (viewWidth <= 0 || viewHeight <= 0 || cssWidth <= 0 || cssHeight <= 0) {
+                                  throw new Exception("تعذر تحديد أبعاد السند");
                               }
-                          });
 
-                      } catch (Exception e) {
-                          runOnUiThread(() ->
+                              float scale = (float) viewWidth / cssWidth;
+                              int cropHeight = Math.min(viewHeight, Math.max(1, Math.round(cssHeight * scale)));
+
+                              full = Bitmap.createBitmap(viewWidth, viewHeight, Bitmap.Config.ARGB_8888);
+                              Canvas canvas = new Canvas(full);
+                              webView.draw(canvas);
+
+                              cropped = Bitmap.createBitmap(full, 0, 0, viewWidth, cropHeight);
+                              String safeName = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
+                              if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
+
+                              Uri savedUri = saveToGallery(cropped, safeName);
+                              if (savedUri == null) throw new Exception("لم يتمكن الهاتف من حفظ الصورة");
+
+                              final String message = "تم حفظ صورة السند في مجلد الصور / Rukn Al Diyafa";
+                              webView.evaluateJavascript(
+                                  "window.restoreReceiptAfterSave && window.restoreReceiptAfterSave(true)",
+                                  null
+                              );
+                              Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                          } catch (Exception e) {
+                              webView.evaluateJavascript(
+                                  "window.restoreReceiptAfterSave && window.restoreReceiptAfterSave(false)",
+                                  null
+                              );
                               Toast.makeText(
                                   MainActivity.this,
-                                  "تعذر إنشاء ملف PDF: " + e.getMessage(),
+                                  "تعذر حفظ الصورة: " + e.getMessage(),
                                   Toast.LENGTH_LONG
-                              ).show()
-                          );
+                              ).show();
+                          } finally {
+                              if (cropped != null && cropped != full) cropped.recycle();
+                              if (full != null) full.recycle();
+                          }
+                      }, 350));
+                  }
+              }
+
+              private Uri saveToGallery(Bitmap bitmap, String filename) throws Exception {
+                  if (Build.VERSION.SDK_INT >= 29) {
+                      ContentValues values = new ContentValues();
+                      values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+                      values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                      values.put(
+                          MediaStore.Images.Media.RELATIVE_PATH,
+                          Environment.DIRECTORY_PICTURES + "/Rukn Al Diyafa"
+                      );
+                      values.put(MediaStore.Images.Media.IS_PENDING, 1);
+
+                      Uri uri = getContentResolver().insert(
+                          MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
+                      );
+                      if (uri == null) throw new Exception("تعذر إنشاء ملف الصورة");
+
+                      try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                          if (output == null) throw new Exception("تعذر فتح ملف الصورة");
+                          bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
+                          output.flush();
                       }
+
+                      ContentValues done = new ContentValues();
+                      done.put(MediaStore.Images.Media.IS_PENDING, 0);
+                      getContentResolver().update(uri, done, null, null);
+                      return uri;
+                  } else {
+                      File folder = new File(
+                          getExternalFilesDir(Environment.DIRECTORY_PICTURES),
+                          "Rukn Al Diyafa"
+                      );
+                      if (!folder.exists() && !folder.mkdirs()) {
+                          throw new Exception("تعذر إنشاء مجلد الصور");
+                      }
+                      File file = new File(folder, filename);
+                      try (FileOutputStream output = new FileOutputStream(file)) {
+                          bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
+                          output.flush();
+                      }
+                      return Uri.fromFile(file);
                   }
               }
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-
                   webView = new WebView(this);
                   setContentView(webView);
 
@@ -324,24 +238,16 @@ jobs:
                   settings.setAllowFileAccess(true);
                   settings.setAllowContentAccess(true);
 
-                  webView.addJavascriptInterface(
-                      new AndroidShareBridge(),
-                      "Android"
-                  );
-
+                  webView.addJavascriptInterface(new AndroidImageBridge(), "Android");
                   webView.setWebViewClient(new WebViewClient());
                   webView.setWebChromeClient(new WebChromeClient());
-
                   webView.loadUrl("file:///android_asset/index.html");
               }
 
               @Override
               public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
+                  if (webView != null && webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
               }
           }
           EOF
@@ -349,29 +255,18 @@ jobs:
       - name: Create app icon
         run: |
           python3 -m pip install pillow
-
           python3 - <<'PY'
           from PIL import Image
           import os
 
           source = Image.open("rukn-logo.png").convert("RGBA")
-
-          sizes = {
-              "mdpi": 48,
-              "hdpi": 72,
-              "xhdpi": 96,
-              "xxhdpi": 144,
-              "xxxhdpi": 192
-          }
-
+          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
           for density, size in sizes.items():
               folder = f"app/src/main/res/mipmap-{density}"
               os.makedirs(folder, exist_ok=True)
-              icon = source.resize(
-                  (size, size),
-                  Image.Resampling.LANCZOS
+              source.resize((size,size), Image.Resampling.LANCZOS).save(
+                  f"{folder}/ic_launcher.png"
               )
-              icon.save(f"{folder}/ic_launcher.png")
           PY
 
       - name: Build APK
