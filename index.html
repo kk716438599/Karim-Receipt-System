@@ -6,111 +6,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#a77b32">
 <title>ركن الضيافة</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="html2canvas.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#f7f3e9;color:#302719;
- font-family:Tahoma,Arial,sans-serif;
-}
-header{
- background:linear-gradient(120deg,#6f4c18,#c39a45);
- color:white;text-align:center;padding:18px 10px;
-}
+body{margin:0;background:#f7f3e9;color:#302719;font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#6f4c18,#c39a45);color:white;text-align:center;padding:18px 10px}
 header h2{margin:0;font-size:25px}
 header p{margin:7px 0 0;font-size:13px}
-.brand{
- text-align:center;color:#9b742d;font-size:15px;
- padding:12px;font-weight:bold;
-}
+.brand{text-align:center;color:#9b742d;font-size:15px;padding:12px;font-weight:bold}
 main{padding:14px;max-width:850px;margin:auto}
-.menu{
- display:grid;grid-template-columns:1fr 1fr;gap:12px;
-}
-.card{
- background:white;border:1px solid #e5d4ae;
- border-radius:15px;padding:25px 10px;
- text-align:center;cursor:pointer;
- box-shadow:0 3px 10px #0000000c;
-}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;border:1px solid #e5d4ae;border-radius:15px;padding:25px 10px;text-align:center;cursor:pointer;box-shadow:0 3px 10px #0000000c}
 .card .ico{font-size:36px}
 .card h3{margin:10px 0 0;color:#98702b}
-.panel{
- background:white;border:1px solid #e8dcc4;
- border-radius:13px;padding:15px;margin-bottom:14px;
-}
+.panel{background:white;border:1px solid #e8dcc4;border-radius:13px;padding:15px;margin-bottom:14px}
 h3.section{color:#98702b;margin-top:0}
 label{display:block;font-weight:bold;margin:12px 0 6px}
-input,textarea,select{
- width:100%;padding:12px;border:1px solid #d9c9a8;
- border-radius:8px;font-size:16px;background:#fff;
- font-family:Tahoma,Arial,sans-serif;
-}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d9c9a8;border-radius:8px;font-size:16px;background:#fff;font-family:Tahoma,Arial,sans-serif}
 textarea{min-height:75px;resize:vertical}
-button{
- border:0;border-radius:9px;padding:12px 16px;
- font-size:15px;font-weight:bold;cursor:pointer;
- font-family:Tahoma,Arial,sans-serif;
-}
+button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer;font-family:Tahoma,Arial,sans-serif}
 .primary{background:#98702b;color:white}
 .secondary{background:#eee5d3;color:#604719}
-.danger{background:#f9e4e1;color:#a22}
 .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .buttons button{flex:1;min-width:115px}
 .hidden{display:none!important}
 
 .receipt{
- position:relative;width:100%;aspect-ratio:3/2;
+ position:relative;
+ width:100%;
+ aspect-ratio:1536 / 1022;
  background-color:white;
  background-image:url('IMG-20261209-WA0019.jpg');
  background-size:100% 100%;
+ background-position:center;
  background-repeat:no-repeat;
  overflow:hidden;
 }
 .printtext{
- position:absolute;color:#080808;
+ position:absolute;
+ z-index:2;
+ color:#080808;
  font-family:Tahoma,Arial,sans-serif;
- font-weight:bold;font-size:clamp(8px,1.65vw,19px);
- white-space:pre-wrap;overflow-wrap:anywhere;
+ font-weight:900;
+ font-size:clamp(13px,2.15vw,27px);
  line-height:1.35;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
 }
-.rnumber{left:3%;top:34%;width:27%;text-align:center}
-.rdate{left:69%;top:34%;width:20%;text-align:center}
-.rname{right:5%;top:46%;width:87%;text-align:right}
-.ramount{right:36%;top:59%;width:43%;text-align:right}
-.rmethod{right:5%;top:59%;width:24%;text-align:right}
-.rreason{right:5%;top:70%;width:88%;text-align:right}
-.rsignature{left:22%;top:94%;width:30%;text-align:center}
+.rnumber{left:3%;top:34.1%;width:17.5%;height:5.2%;text-align:center}
+.rdate{left:68%;top:34.1%;width:22%;height:5.2%;text-align:center}
+.rname{right:18%;top:46.5%;width:61%;height:5.4%;text-align:right}
+.ramount{right:20%;top:58.7%;width:34%;height:5.5%;text-align:center}
+.rmethod{right:67%;top:58.7%;width:25%;height:5.5%;text-align:center}
+.rreason{right:17%;top:69.2%;width:78%;height:13%;text-align:right;line-height:1.65}
+.rsignature{left:39%;top:92.5%;width:25%;height:5.5%;text-align:center}
 
-.archive-item{
- padding:13px;border:1px solid #e8dcc4;
- border-radius:10px;margin-bottom:10px;background:white;
-}
+.archive-item{padding:13px;border:1px solid #e8dcc4;border-radius:10px;margin-bottom:10px;background:white}
 .archive-item strong{color:#98702b}
 .archive-item p{margin:6px 0;font-size:14px}
-.receipt-heading{
- color:#98702b;font-weight:bold;margin:18px 0 10px;
-}
+.receipt-heading{color:#98702b;font-weight:bold;margin:18px 0 10px}
 #viewInfo{display:none}
 footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
-@media(max-width:420px){
- .printtext{font-size:clamp(7px,1.65vw,12px)}
+
+@media(max-width:480px){
+ .printtext{font-size:clamp(11px,2.15vw,16px)}
+ .rdate,.rmethod,.rsignature{font-size:clamp(10px,1.8vw,14px)}
 }
 </style>
 </head>
 
 <body>
 <header>
-<h2>ركن الضيافة</h2>
-<p>نظام إدارة سندات القبض</p>
+ <h2>ركن الضيافة</h2>
+ <p>نظام إدارة سندات القبض</p>
 </header>
 
 <div class="brand">
-إعداد وبرمجة<br>
-ڴــ͢ـ℘ــ͢ࢪي٘مۘ الٖـشِࢪع⃝بٰي٘
+ إعداد وبرمجة<br>
+ ڴــ͢ـ℘ــ͢ࢪي٘مۘ الٖـشِࢪع⃝بٰي٘
 </div>
 
 <main>
@@ -193,8 +167,8 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
  <div class="panel">
   <h3 class="section">تفاصيل السند المحفوظ</h3>
   <div id="viewInfo"></div>
-
   <h3 class="receipt-heading">صورة سند القبض الأصلي</h3>
+
   <div id="viewReceipt" class="receipt">
    <div class="printtext rnumber" id="vnumber"></div>
    <div class="printtext rdate" id="vdate"></div>
@@ -215,8 +189,8 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
 </main>
 
 <footer>
-ركن الضيافة<br>
-ڴــ͢ـ℘ــ͢ࢪي٘مۘ الٖـشِࢪع⃝بٰي٘
+ ركن الضيافة<br>
+ ڴــ͢ـ℘ــ͢ࢪي٘مۘ الٖـشِࢪع⃝بٰي٘
 </footer>
 
 <script>
@@ -258,7 +232,6 @@ function nextNumber(){
 function newReceipt(){
  currentId=null;
  currentNumber=nextNumber();
-
  el('number').value=currentNumber;
  el('date').value=new Date().toLocaleDateString('en-CA');
  el('name').value='';
@@ -266,7 +239,6 @@ function newReceipt(){
  el('method').value='نقداً';
  el('reason').value='';
  el('signature').value='';
-
  updatePreview();
  page('editor');
 }
@@ -283,10 +255,17 @@ function values(){
  };
 }
 
+function displayDate(value){
+ if(!value)return '';
+ const parts=value.split('-');
+ if(parts.length!==3)return value;
+ return parts[2]+'/'+parts[1]+'/'+parts[0];
+}
+
 function renderReceipt(prefix,v){
  const fields={
   number:v.number,
-  date:v.date,
+  date:displayDate(v.date),
   name:v.name,
   amount:v.amount,
   method:v.method,
@@ -305,28 +284,18 @@ function updatePreview(){
 
 ['date','name','amount','method','reason','signature'].forEach(id=>{
  el(id).addEventListener('input',updatePreview);
+ el(id).addEventListener('change',updatePreview);
 });
 
 function saveReceipt(){
  const v=values();
-
- if(!v.name){
-  alert('أدخل اسم الشخص أولاً');
-  return;
- }
- if(!v.amount){
-  alert('أدخل المبلغ أولاً');
-  return;
- }
+ if(!v.name){alert('أدخل اسم الشخص أولاً');return;}
+ if(!v.amount){alert('أدخل المبلغ أولاً');return;}
 
  if(currentId){
   const i=receipts.findIndex(r=>r.id===currentId);
-  if(i>=0){
-   receipts[i]={...receipts[i],...v};
-  }else{
-   alert('لم يتم العثور على السند المراد تعديله');
-   return;
-  }
+  if(i>=0){receipts[i]={...receipts[i],...v};}
+  else{alert('لم يتم العثور على السند المراد تعديله');return;}
  }else{
   currentId=String(Date.now())+Math.random().toString(16).slice(2);
   receipts.push({id:currentId,...v});
@@ -377,8 +346,8 @@ function openReceipt(id){
 
  currentId=r.id;
  currentNumber=r.number;
-
  el('number').value=r.number;
+
  ['date','name','amount','method','reason','signature'].forEach(k=>{
   el(k).value=r[k]||'';
  });
@@ -394,78 +363,54 @@ function editCurrent(){
 
  currentNumber=r.number;
  el('number').value=r.number;
+
  ['date','name','amount','method','reason','signature'].forEach(k=>{
   el(k).value=r[k]||'';
  });
+
  updatePreview();
  page('editor');
-}
-
-function blobToBase64(blob){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>{
-   const result=String(reader.result||'');
-   resolve(result.substring(result.indexOf(',')+1));
-  };
-  reader.onerror=reject;
-  reader.readAsDataURL(blob);
- });
 }
 
 async function sharePDF(){
  const node=activePage==='view'?el('viewReceipt'):el('receipt');
 
- if(!currentNumber){
-  alert('افتح سنداً أولاً');
+ if(!currentNumber){alert('افتح سنداً أولاً');return;}
+
+ if(!window.Android||typeof window.Android.shareReceiptPng!=='function'){
+  alert('مشاركة PDF غير متوفرة في هذه النسخة. يلزم تثبيت APK المبني بملف build.yml المتوافق.');
+  return;
+ }
+
+ if(typeof window.html2canvas!=='function'){
+  alert('مكتبة تصوير السند غير موجودة داخل التطبيق. تحقق من ملف البناء.');
   return;
  }
 
  try{
-  if(!window.html2canvas||!window.jspdf){
-   throw new Error('PDF libraries not loaded');
-  }
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  await new Promise(resolve=>setTimeout(resolve,300));
 
   const canvas=await html2canvas(node,{
    scale:2,
    backgroundColor:'#ffffff',
-   useCORS:true,
-   allowTaint:false
+   useCORS:false,
+   allowTaint:false,
+   logging:false
   });
 
-  const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF('landscape','mm','a4');
-  const img=canvas.toDataURL('image/jpeg',0.98);
-  pdf.addImage(img,'JPEG',0,6,297,198);
+  const dataUrl=canvas.toDataURL('image/png');
+  const base64=dataUrl.substring(dataUrl.indexOf(',')+1);
+  if(!base64)throw new Error('الصورة الناتجة فارغة');
 
-  const blob=pdf.output('blob');
-  const filename='سند-قبض-'+currentNumber+'.pdf';
-
-  // المشاركة من داخل تطبيق أندرويد
-  if(window.Android&&typeof window.Android.sharePdf==='function'){
-   const base64=await blobToBase64(blob);
-   window.Android.sharePdf(base64,filename);
-   return;
-  }
-
-  // المشاركة في المتصفحات التي تدعم مشاركة الملفات
-  const file=new File([blob],filename,{type:'application/pdf'});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'سند قبض ركن الضيافة'});
-  }else{
-   pdf.save(filename);
-   alert('تم تجهيز ملف PDF. ستجده في التنزيلات ويمكنك إرساله عبر واتساب.');
-  }
+  window.Android.shareReceiptPng(base64,'Receipt-'+currentNumber+'.pdf');
  }catch(e){
   console.error(e);
-  alert('تعذر إنشاء ملف PDF. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.');
+  alert('تعذر تجهيز السند للمشاركة: '+(e.message||e));
  }
 }
 
-function goHome(){
- page('home');
-}
-
+function goHome(){page('home');}
 page('home');
 </script>
 </body>
