@@ -24,39 +24,39 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #d9c9a8;border-ra
 textarea{min-height:75px;resize:vertical}
 button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer;font-family:Tahoma,Arial,sans-serif}
 .primary{background:#98702b;color:white}
+.whatsapp{background:#1f8b4c;color:white}
 .secondary{background:#eee5d3;color:#604719}
 .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .buttons button{flex:1;min-width:115px}
 .hidden{display:none!important}
 
-/* قالب السند: تبقى صورة السند الأصلية خلفية ثابتة */
+/* قالب السند الجديد بأبعاد 1248 × 829 */
 .receipt{
- position:relative;width:100%;aspect-ratio:1536 / 1022;
+ position:relative;width:100%;aspect-ratio:1248 / 829;
  background-color:#fff;
  background-image:url('IMG-20261209-WA0019.jpg');
  background-size:100% 100%;background-position:center;background-repeat:no-repeat;
  overflow:hidden;
 }
+/* إخفاء الشرطات المطبوعة داخل خانة التاريخ فقط */
 .white-field{position:absolute;z-index:1;background:#fff}
-.date-field{left:68%;top:33.9%;width:22%;height:5.8%}
-.name-field{left:3%;top:45.6%;width:94%;height:6.5%}
-.amount-field{left:3%;top:57.8%;width:94%;height:6.5%}
-.reason-field{left:3%;top:68.5%;width:94%;height:14.5%}
+.date-field{left:67.5%;top:33.6%;width:20.5%;height:5.4%}
+
 .printtext{
  position:absolute;z-index:2;color:#080808;
- /* خط عربي طباعي قريب من خط السند الأصلي */
- font-family:"Noto Naskh Arabic","Traditional Arabic","Amiri",serif;
- font-weight:700;font-size:clamp(16px,2.45vw,29px);
- line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;
- text-shadow:0 0 .15px #000;
+ font-family:"Noto Naskh Arabic","Traditional Arabic","Amiri",Tahoma,serif;
+ font-weight:700;font-size:clamp(14px,2.3vw,26px);
+ line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;
+ display:flex;align-items:center;
 }
-.rnumber{left:3%;top:34.1%;width:17.5%;height:5.2%;text-align:center}
-.rdate{left:68%;top:34.1%;width:22%;height:5.2%;text-align:center;font-size:clamp(13px,1.9vw,22px);white-space:nowrap}
-.rname{right:5%;top:46.0%;width:90%;height:5.7%;text-align:right;white-space:nowrap;font-size:clamp(15px,2.2vw,25px)}
-.ramount{right:7%;top:58.1%;width:57%;height:5.5%;text-align:right;font-size:clamp(14px,2.1vw,24px)}
-.rmethod{left:7%;top:58.1%;width:27%;height:5.5%;text-align:center;font-size:clamp(13px,2vw,22px)}
-.rreason{right:6%;top:69.0%;width:88%;height:13%;text-align:right;line-height:1.55;font-size:clamp(14px,2.1vw,24px)}
-.rsignature{left:39%;top:92.5%;width:25%;height:5.5%;text-align:center}
+/* المربعات المرسومة في السند الجديد */
+.rnumber{left:2.4%;top:33.5%;width:18.8%;height:5.6%;justify-content:center;text-align:center}
+.rdate{left:67.5%;top:33.5%;width:20.5%;height:5.6%;justify-content:center;text-align:center;font-size:clamp(12px,1.9vw,21px);white-space:nowrap}
+.rname{left:5.2%;top:46.2%;width:73.8%;height:6.0%;justify-content:flex-start;text-align:right;white-space:nowrap;font-size:clamp(14px,2.2vw,24px)}
+.ramount{left:51.8%;top:58.4%;width:30.6%;height:6.0%;justify-content:center;text-align:center;font-size:clamp(13px,2.0vw,22px)}
+.rmethod{left:5.2%;top:58.4%;width:27.2%;height:6.0%;justify-content:center;text-align:center;font-size:clamp(13px,2.0vw,22px)}
+.rreason{left:5.2%;top:69.4%;width:75.0%;height:17.2%;align-items:flex-start;justify-content:flex-start;text-align:right;line-height:1.45;font-size:clamp(13px,2.0vw,22px)}
+.rsignature{left:2.5%;top:91.5%;width:20.5%;height:6.2%;justify-content:center;text-align:center;font-size:clamp(12px,1.9vw,21px)}
 
 .archive-item{padding:13px;border:1px solid #e8dcc4;border-radius:10px;margin-bottom:10px;background:white}
 .archive-item strong{color:#98702b}
@@ -65,15 +65,15 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:b
 #viewInfo{display:none}
 footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
 @media(max-width:480px){
- .printtext{font-size:clamp(13px,2.45vw,19px)}
- .rdate,.rmethod,.rsignature{font-size:clamp(11px,1.9vw,15px)}
- .rname{font-size:clamp(13px,2.3vw,18px)}
+ .printtext{font-size:clamp(12px,2.3vw,18px)}
+ .rdate,.rmethod,.rsignature{font-size:clamp(10px,1.8vw,14px)}
+ .rname{font-size:clamp(12px,2.2vw,17px)}
 }
 </style>
 </head>
 <body>
 <header><h2>ركن الضيافة</h2><p>نظام إدارة سندات القبض</p></header>
-<div class="brand">إعداد وبرمجة<br>ڴــ℘ــࢪي٘مۘ الٖـشِࢪعبٰي٘</div>
+<div class="brand">إعداد وبرمجة<br>ڴـ℘ــࢪي٘مۘ الٖـشِࢪعبٰي٘</div>
 <main>
 <section id="home">
  <div class="menu">
@@ -86,11 +86,11 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
   <h3 class="section">بيانات سند القبض</h3>
   <label>رقم السند</label><input id="number" readonly>
   <label>التاريخ</label><input id="date" type="date">
-  <label>اسم الشخص (يظهر بعد الأخ/)</label><input id="name" placeholder="مثال: فهمي عبد المومن علي">
-  <label>مبلغ وقدره</label><input id="amount" placeholder="المبلغ بالأرقام" inputmode="decimal">
-  <label>طريقة الاستلام</label>
+  <label>أستلمنا من الأخ</label><input id="name" placeholder="مثال: فهمي عبد المومن علي">
+  <label>مبلغ وقدره</label><input id="amount" placeholder="المبلغ بالأرقام (مثال: 50,000 ريال)" inputmode="text">
+  <label>طريقة الاستلام (نقداً / تحويل)</label>
   <select id="method"><option value="نقداً">نقداً</option><option value="تحويل">تحويل</option></select>
-  <label>وذلك مقابل</label><textarea id="reason" placeholder="تفاصيل سبب استلام المبلغ"></textarea>
+  <label>وذلك بمقابل</label><textarea id="reason" placeholder="تفاصيل سبب استلام المبلغ"></textarea>
   <label>توقيع المستلم</label><input id="signature" placeholder="اسم المستلم أو توقيعه">
   <div class="buttons">
    <button class="primary" onclick="saveReceipt()">حفظ السند</button>
@@ -99,16 +99,19 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
  </div>
  <h3 class="section">معاينة السند</h3>
  <div id="receipt" class="receipt">
-  <div class="white-field date-field"></div><div class="white-field name-field"></div>
-  <div class="white-field amount-field"></div><div class="white-field reason-field"></div>
-  <div class="printtext rnumber" id="pnumber"></div><div class="printtext rdate" id="pdate"></div>
-  <div class="printtext rname" id="pname"></div><div class="printtext ramount" id="pamount"></div>
-  <div class="printtext rmethod" id="pmethod"></div><div class="printtext rreason" id="preason"></div>
+  <div class="white-field date-field"></div>
+  <div class="printtext rnumber" id="pnumber"></div>
+  <div class="printtext rdate" id="pdate"></div>
+  <div class="printtext rname" id="pname"></div>
+  <div class="printtext ramount" id="pamount"></div>
+  <div class="printtext rmethod" id="pmethod"></div>
+  <div class="printtext rreason" id="preason"></div>
   <div class="printtext rsignature" id="psignature"></div>
  </div>
  <div class="buttons">
-  <button class="primary" onclick="saveReceiptImage()">حفظ صورة السند</button>
-  <button class="secondary" onclick="newReceipt()">إضافة سند جديد</button>
+  <button class="whatsapp" onclick="exportReceipt('share_pdf')">مشاركة PDF</button>
+  <button class="primary" onclick="exportReceipt('save_png')">حفظ صورة</button>
+  <button class="secondary" onclick="newReceipt()">سند جديد</button>
  </div>
 </section>
 <section id="archive" class="hidden">
@@ -118,24 +121,27 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
 </section>
 <section id="view" class="hidden">
  <div class="panel"><h3 class="section">تفاصيل السند المحفوظ</h3><div id="viewInfo"></div>
-  <h3 class="receipt-heading">صورة سند القبض الأصلي</h3>
+  <h3 class="receipt-heading">معاينة سند القبض</h3>
   <div id="viewReceipt" class="receipt">
-   <div class="white-field date-field"></div><div class="white-field name-field"></div>
-   <div class="white-field amount-field"></div><div class="white-field reason-field"></div>
-   <div class="printtext rnumber" id="vnumber"></div><div class="printtext rdate" id="vdate"></div>
-   <div class="printtext rname" id="vname"></div><div class="printtext ramount" id="vamount"></div>
-   <div class="printtext rmethod" id="vmethod"></div><div class="printtext rreason" id="vreason"></div>
+   <div class="white-field date-field"></div>
+   <div class="printtext rnumber" id="vnumber"></div>
+   <div class="printtext rdate" id="vdate"></div>
+   <div class="printtext rname" id="vname"></div>
+   <div class="printtext ramount" id="vamount"></div>
+   <div class="printtext rmethod" id="vmethod"></div>
+   <div class="printtext rreason" id="vreason"></div>
    <div class="printtext rsignature" id="vsignature"></div>
   </div>
   <div class="buttons">
-   <button class="primary" onclick="editCurrent()">تعديل السند</button>
-   <button class="secondary" onclick="saveReceiptImage()">حفظ صورة السند</button>
+   <button class="whatsapp" onclick="exportReceipt('share_pdf')">مشاركة PDF</button>
+   <button class="primary" onclick="exportReceipt('save_png')">حفظ صورة</button>
+   <button class="secondary" onclick="editCurrent()">تعديل السند</button>
    <button class="secondary" onclick="showArchive()">المحفوظات</button>
   </div>
  </div>
 </section>
 </main>
-<footer>ركن الضيافة<br>ڴـــ℘ــࢪي٘مۘ الٖـشِࢪعبٰي٘</footer>
+<footer>ركن الضيافة<br>ڴـ℘ــࢪي٘مۘ الٖـشِࢪعبٰي٘</footer>
 <script>
 const KEY='rukn_receipts_v1',NUMKEY='rukn_next_number';
 let receipts=[];
@@ -148,16 +154,16 @@ function nextNumber(){let saved=Number(localStorage.getItem(NUMKEY)||1);let high
 function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function newReceipt(){currentId=null;currentNumber=nextNumber();el('number').value=currentNumber;el('date').value=localDate();el('name').value='';el('amount').value='';el('method').value='نقداً';el('reason').value='';el('signature').value='';updatePreview();page('editor');}
 function values(){return{number:currentNumber,date:el('date').value,name:el('name').value.trim(),amount:el('amount').value.trim(),method:el('method').value,reason:el('reason').value.trim(),signature:el('signature').value.trim()};}
-function displayDate(value){if(!value)return'';const p=value.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:value;}
+function displayDate(value){if(!value)return'';const p=value.split('-');return p.length===3?p[2]+' / '+p[1]+' / '+p[0]:value;}
 function renderReceipt(prefix,v){
  const fields={
   number:v.number,
   date:displayDate(v.date),
-  name:v.name?('استلمنا من الأخ/ '+v.name):'استلمنا من الأخ/',
-  amount:v.amount?('مبلغ وقدره: '+v.amount+' ريال'):'مبلغ وقدره:',
-  method:v.method?('طريقة الاستلام: '+v.method):'',
-  reason:v.reason?('وذلك مقابل: '+v.reason):'وذلك مقابل:',
-  signature:v.signature
+  name:v.name||'',
+  amount:v.amount||'',
+  method:v.method||'',
+  reason:v.reason||'',
+  signature:v.signature||''
  };
  Object.keys(fields).forEach(k=>{const t=el(prefix+k);if(t)t.textContent=fields[k]||'';});
 }
@@ -191,7 +197,7 @@ function editCurrent(){
  ['date','name','amount','method','reason','signature'].forEach(k=>el(k).value=r[k]||'');updatePreview();page('editor');
 }
 let receiptRestoreState=null;
-window.restoreReceiptAfterSave=function(ok){
+window.restoreReceiptAfterSave=function(ok,msg){
  if(receiptRestoreState){
   const st=receiptRestoreState;
   st.node.setAttribute('style',st.nodeStyle===null?'':st.nodeStyle);
@@ -202,17 +208,24 @@ window.restoreReceiptAfterSave=function(ok){
   });
   receiptRestoreState=null;
  }
- if(ok)alert('تم حفظ صورة السند في معرض الصور داخل مجلد Rukn Al Diyafa');
+ if(ok&&msg)alert(msg);
 };
-function saveReceiptImage(){
+function exportReceipt(mode){
  const node=activePage==='view'?el('viewReceipt'):el('receipt');
  if(!currentNumber){alert('افتح سنداً أولاً');return;}
- if(!window.Android||typeof window.Android.saveReceiptImage!=='function'){
-  alert('ميزة حفظ الصورة غير متوفرة. ثبّت النسخة الجديدة من التطبيق بعد تحديث ملف البناء.');
+ if(!window.Android){
+  alert('هذه الميزة تعمل داخل تطبيق الأندرويد بعد تثبيت التحديث.');
+  return;
+ }
+ if(mode==='share_pdf'&&typeof window.Android.shareReceiptPdf!=='function'){
+  alert('ميزة مشاركة PDF تتطلب تثبيت النسخة الجديدة من التطبيق.');
+  return;
+ }
+ if(mode==='save_png'&&typeof window.Android.saveReceiptImage!=='function'){
+  alert('ميزة حفظ الصورة غير متوفرة.');
   return;
  }
  try{
-  const children=Array.from(document.body.children);
   receiptRestoreState={
    node:node,nodeStyle:node.getAttribute('style'),
    body:document.body,bodyStyle:document.body.getAttribute('style'),
@@ -246,15 +259,23 @@ function saveReceiptImage(){
   window.scrollTo(0,0);
   setTimeout(()=>{
    const rect=node.getBoundingClientRect();
-   window.Android.saveReceiptImage(
-    'Rukn-Al-Diyafa-'+currentNumber+'.png',
-    window.innerWidth,
-    rect.height
-   );
+   if(mode==='share_pdf'){
+    window.Android.shareReceiptPdf(
+     'Rukn-Al-Diyafa-'+currentNumber+'.pdf',
+     window.innerWidth,
+     rect.height
+    );
+   }else{
+    window.Android.saveReceiptImage(
+     'Rukn-Al-Diyafa-'+currentNumber+'.png',
+     window.innerWidth,
+     rect.height
+    );
+   }
   },350);
  }catch(e){
   window.restoreReceiptAfterSave(false);
-  alert('تعذر تجهيز صورة السند: '+(e.message||e));
+  alert('تعذر تجهيز السند: '+(e.message||e));
  }
 }
 function goHome(){page('home');}
