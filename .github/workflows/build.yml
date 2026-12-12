@@ -78,8 +78,8 @@ jobs:
                   applicationId 'com.karim.receipt'
                   minSdk 23
                   targetSdk 35
-                  versionCode 6
-                  versionName '1.5'
+                  versionCode 7
+                  versionName '1.6'
               }
           }
 
@@ -173,7 +173,6 @@ jobs:
                   Bitmap cropped = Bitmap.createBitmap(full, 0, 0, viewWidth, cropHeight);
                   full.recycle();
 
-                  // رفع الدقة 3 أضعاف للوضوح العالي عند التكبير
                   int hdFactor = 3;
                   int hdWidth = Math.min(4096, Math.max(1200, cropped.getWidth() * hdFactor));
                   int hdHeight = Math.max(1, Math.round((float) cropped.getHeight() * ((float) hdWidth / cropped.getWidth())));
@@ -291,97 +290,3 @@ jobs:
                       values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
                       values.put(
                           MediaStore.Images.Media.RELATIVE_PATH,
-                          Environment.DIRECTORY_PICTURES + "/Rukn Al Diyafa"
-                      );
-                      values.put(MediaStore.Images.Media.IS_PENDING, 1);
-
-                      Uri uri = getContentResolver().insert(
-                          MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
-                      );
-                      if (uri == null) throw new Exception("تعذر إنشاء ملف الصورة");
-
-                      try (OutputStream output = getContentResolver().openOutputStream(uri)) {
-                          if (output == null) throw new Exception("تعذر فتح ملف الصورة");
-                          bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
-                          output.flush();
-                      }
-
-                      ContentValues done = new ContentValues();
-                      done.put(MediaStore.Images.Media.IS_PENDING, 0);
-                      getContentResolver().update(uri, done, null, null);
-                      return uri;
-                  } else {
-                      File folder = new File(
-                          getExternalFilesDir(Environment.DIRECTORY_PICTURES),
-                          "Rukn Al Diyafa"
-                      );
-                      if (!folder.exists() && !folder.mkdirs()) {
-                          throw new Exception("تعذر إنشاء مجلد الصور");
-                      }
-                      File file = new File(folder, filename);
-                      try (FileOutputStream output = new FileOutputStream(file)) {
-                          bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
-                          output.flush();
-                      }
-                      return Uri.fromFile(file);
-                  }
-              }
-
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  webView = new WebView(this);
-                  setContentView(webView);
-
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setDatabaseEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setAllowContentAccess(true);
-
-                  webView.addJavascriptInterface(new AndroidImageBridge(), "Android");
-                  webView.setWebViewClient(new WebViewClient());
-                  webView.setWebChromeClient(new WebChromeClient());
-                  webView.loadUrl("file:///android_asset/index.html");
-              }
-
-              @Override
-              public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) webView.goBack();
-                  else super.onBackPressed();
-              }
-          }
-          EOF
-
-      - name: Create app icon
-        run: |
-          python3 -m pip install pillow
-          python3 - <<'PY'
-          from PIL import Image
-          import os
-
-          source = Image.open("rukn-logo.png").convert("RGBA")
-          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
-          for density, size in sizes.items():
-              folder = f"app/src/main/res/mipmap-{density}"
-              os.makedirs(folder, exist_ok=True)
-              source.resize((size,size), Image.Resampling.LANCZOS).save(
-                  f"{folder}/ic_launcher.png"
-              )
-          PY
-
-      - name: Build APK
-        run: gradle assembleDebug
-
-      - name: Prepare APK
-        run: |
-          mkdir -p output
-          cp app/build/outputs/apk/debug/app-debug.apk output/Rukn-Al-Diyafa.apk
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Rukn-Al-Diyafa-APK
-          path: output/Rukn-Al-Diyafa.apk
-          retention-days: 30
