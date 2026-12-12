@@ -78,8 +78,8 @@ jobs:
                   applicationId 'com.karim.receipt'
                   minSdk 23
                   targetSdk 35
-                  versionCode 5
-                  versionName '1.4'
+                  versionCode 6
+                  versionName '1.5'
               }
           }
 
@@ -140,6 +140,7 @@ jobs:
           import android.webkit.JavascriptInterface;
           import android.graphics.Bitmap;
           import android.graphics.Canvas;
+          import android.graphics.Rect;
           import android.graphics.pdf.PdfDocument;
           import android.content.ContentValues;
           import android.content.Intent;
@@ -155,34 +156,47 @@ jobs:
           public class MainActivity extends Activity {
               private WebView webView;
 
+              private Bitmap captureHighResReceipt(float cssWidth, float cssHeight) throws Exception {
+                  int viewWidth = webView.getWidth();
+                  int viewHeight = webView.getHeight();
+                  if (viewWidth <= 0 || viewHeight <= 0 || cssWidth <= 0 || cssHeight <= 0) {
+                      throw new Exception("تعذر تحديد أبعاد السند");
+                  }
+
+                  float scale = (float) viewWidth / cssWidth;
+                  int cropHeight = Math.min(viewHeight, Math.max(1, Math.round(cssHeight * scale)));
+
+                  Bitmap full = Bitmap.createBitmap(viewWidth, viewHeight, Bitmap.Config.ARGB_8888);
+                  Canvas canvas = new Canvas(full);
+                  webView.draw(canvas);
+
+                  Bitmap cropped = Bitmap.createBitmap(full, 0, 0, viewWidth, cropHeight);
+                  full.recycle();
+
+                  // رفع الدقة 3 أضعاف للوضوح العالي عند التكبير
+                  int hdFactor = 3;
+                  int hdWidth = Math.min(4096, Math.max(1200, cropped.getWidth() * hdFactor));
+                  int hdHeight = Math.max(1, Math.round((float) cropped.getHeight() * ((float) hdWidth / cropped.getWidth())));
+
+                  Bitmap hdBitmap = Bitmap.createScaledBitmap(cropped, hdWidth, hdHeight, true);
+                  if (hdBitmap != cropped) cropped.recycle();
+                  return hdBitmap;
+              }
+
               public class AndroidImageBridge {
                   @JavascriptInterface
                   public void saveReceiptImage(String filename, float cssWidth, float cssHeight) {
                       runOnUiThread(() -> webView.postDelayed(() -> {
-                          Bitmap full = null;
-                          Bitmap cropped = null;
+                          Bitmap hdBitmap = null;
                           try {
-                              int viewWidth = webView.getWidth();
-                              int viewHeight = webView.getHeight();
-                              if (viewWidth <= 0 || viewHeight <= 0 || cssWidth <= 0 || cssHeight <= 0) {
-                                  throw new Exception("تعذر تحديد أبعاد السند");
-                              }
-
-                              float scale = (float) viewWidth / cssWidth;
-                              int cropHeight = Math.min(viewHeight, Math.max(1, Math.round(cssHeight * scale)));
-
-                              full = Bitmap.createBitmap(viewWidth, viewHeight, Bitmap.Config.ARGB_8888);
-                              Canvas canvas = new Canvas(full);
-                              webView.draw(canvas);
-
-                              cropped = Bitmap.createBitmap(full, 0, 0, viewWidth, cropHeight);
+                              hdBitmap = captureHighResReceipt(cssWidth, cssHeight);
                               String safeName = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
                               if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
 
-                              Uri savedUri = saveToGallery(cropped, safeName);
+                              Uri savedUri = saveToGallery(hdBitmap, safeName);
                               if (savedUri == null) throw new Exception("لم يتمكن الهاتف من حفظ الصورة");
 
-                              final String message = "تم حفظ صورة السند في مجلد الصور / Rukn Al Diyafa";
+                              final String message = "تم حفظ صورة السند عالية الدقة في مجلد الصور / Rukn Al Diyafa";
                               webView.evaluateJavascript(
                                   "window.restoreReceiptAfterSave && window.restoreReceiptAfterSave(true, '" + message + "')",
                                   null
@@ -198,8 +212,7 @@ jobs:
                                   Toast.LENGTH_LONG
                               ).show();
                           } finally {
-                              if (cropped != null && cropped != full) cropped.recycle();
-                              if (full != null) full.recycle();
+                              if (hdBitmap != null) hdBitmap.recycle();
                           }
                       }, 350));
                   }
@@ -207,31 +220,17 @@ jobs:
                   @JavascriptInterface
                   public void shareReceiptPdf(String filename, float cssWidth, float cssHeight) {
                       runOnUiThread(() -> webView.postDelayed(() -> {
-                          Bitmap full = null;
-                          Bitmap cropped = null;
+                          Bitmap hdBitmap = null;
                           PdfDocument pdfDocument = null;
                           try {
-                              int viewWidth = webView.getWidth();
-                              int viewHeight = webView.getHeight();
-                              if (viewWidth <= 0 || viewHeight <= 0 || cssWidth <= 0 || cssHeight <= 0) {
-                                  throw new Exception("تعذر تحديد أبعاد السند");
-                              }
+                              hdBitmap = captureHighResReceipt(cssWidth, cssHeight);
 
-                              float scale = (float) viewWidth / cssWidth;
-                              int cropHeight = Math.min(viewHeight, Math.max(1, Math.round(cssHeight * scale)));
-
-                              full = Bitmap.createBitmap(viewWidth, viewHeight, Bitmap.Config.ARGB_8888);
-                              Canvas canvas = new Canvas(full);
-                              webView.draw(canvas);
-
-                              cropped = Bitmap.createBitmap(full, 0, 0, viewWidth, cropHeight);
-
+                              int pageW = hdBitmap.getWidth();
+                              int pageH = hdBitmap.getHeight();
                               pdfDocument = new PdfDocument();
-                              PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(
-                                  cropped.getWidth(), cropped.getHeight(), 1
-                              ).create();
+                              PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageW, pageH, 1).create();
                               PdfDocument.Page page = pdfDocument.startPage(pageInfo);
-                              page.getCanvas().drawBitmap(cropped, 0, 0, null);
+                              page.getCanvas().drawBitmap(hdBitmap, null, new Rect(0, 0, pageW, pageH), null);
                               pdfDocument.finishPage(page);
 
                               File pdfDir = new File(getCacheDir(), "pdfs");
@@ -279,8 +278,7 @@ jobs:
                               ).show();
                           } finally {
                               if (pdfDocument != null) pdfDocument.close();
-                              if (cropped != null && cropped != full) cropped.recycle();
-                              if (full != null) full.recycle();
+                              if (hdBitmap != null) hdBitmap.recycle();
                           }
                       }, 350));
                   }
