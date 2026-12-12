@@ -51,7 +51,16 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:b
 }
 .rnumber{left:5.0%;top:42.2%;width:15.8%;height:4.6%;justify-content:center;text-align:center}
 .rdate{left:74.2%;top:42.2%;width:14.8%;height:4.6%;justify-content:center;text-align:center;font-size:clamp(10px,1.55vw,18px);white-space:nowrap}
-.rname{left:6.0%;top:52.8%;width:69.2%;height:4.4%;justify-content:flex-start;text-align:right;white-space:nowrap;font-size:clamp(12px,1.85vw,21px)}
+
+/* ضبط مكان الاسم فقط */
+.rname{
+ left:6.0%;top:52.8%;width:69.2%;height:4.4%;
+ justify-content:flex-start;text-align:right;
+ white-space:normal;word-break:break-word;overflow-wrap:break-word;
+ line-height:1.2;font-size:clamp(10px,1.65vw,18px);
+ padding-right:4px;
+}
+
 .ramount{left:52.4%;top:63.9%;width:27.2%;height:4.2%;justify-content:center;text-align:center;font-size:clamp(11px,1.75vw,20px)}
 .rmethod{left:6.0%;top:63.9%;width:24.8%;height:4.2%;justify-content:center;text-align:center;font-size:clamp(11px,1.75vw,20px)}
 .rreason{left:6.0%;top:74.8%;width:70.6%;height:12.2%;align-items:flex-start;justify-content:flex-start;text-align:right;line-height:1.4;font-size:clamp(11px,1.75vw,20px)}
@@ -66,13 +75,13 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
 @media(max-width:480px){
  .printtext{font-size:clamp(10px,1.85vw,15px)}
  .rdate,.rmethod,.rsignature{font-size:clamp(9px,1.5vw,12px)}
- .rname{font-size:clamp(10px,1.8vw,14px)}
+ .rname{font-size:clamp(9.5px,1.55vw,13px)}
 }
 </style>
 </head>
 <body>
 <header><h2>ركن الضيافة</h2><p>نظام إدارة سندات القبض</p></header>
-<div class="brand">إعداد وبرمجة<br>℘ــࢪي٘مۘ الشرعبي</div>
+<div class="brand">إعداد وبرمجة<br>كـــ℘ــࢪي٘مۘ الشرعبي </div>
 <main>
 <section id="home">
  <div class="menu">
@@ -85,7 +94,7 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
   <h3 class="section">بيانات سند القبض</h3>
   <label>رقم السند</label><input id="number" readonly>
   <label>التاريخ</label><input id="date" type="date">
-  <label>أستلمنا من الأخ</label><input id="name" placeholder="مثال: فهمي عبد المومن علي">
+  <label>أستلمنا من الأخ</label><input id="name" placeholder="مثال: فهمي عبد المومن علي" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
   <label>مبلغ وقدره</label><input id="amount" placeholder="المبلغ بالأرقام (مثال: 50,000 ريال)" inputmode="text">
   <label>طريقة الاستلام (نقداً / تحويل)</label>
   <select id="method"><option value="نقداً">نقداً</option><option value="تحويل">تحويل</option></select>
@@ -140,7 +149,7 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
  </div>
 </section>
 </main>
-<footer>ركن الضيافة<br>℘ــࢪي٘مۘ الشرعبي</footer>
+<footer>ركن الضيافة<br>كـــ℘ــࢪي٘مۘ الشرعبي </footer>
 <script>
 const KEY='rukn_receipts_v1',NUMKEY='rukn_next_number';
 let receipts=[];
