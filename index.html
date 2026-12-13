@@ -40,7 +40,7 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:b
 }
 /* إخفاء الشرطات المطبوعة داخل خانة التاريخ فقط */
 .white-field{position:absolute;z-index:1;background:#fff}
-.date-field{left:74.2%;top:42.2%;width:14.8%;height:4.6%}
+.date-field{left:75.2%;top:42.8%;width:13.2%;height:3.6%}
 
 .printtext{
  position:absolute;z-index:2;color:#080808;
@@ -50,7 +50,7 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:b
  display:flex;align-items:center;
 }
 .rnumber{left:5.0%;top:42.2%;width:15.8%;height:4.6%;justify-content:center;text-align:center}
-.rdate{left:74.2%;top:42.2%;width:14.8%;height:4.6%;justify-content:center;text-align:center;font-size:clamp(10px,1.55vw,18px);white-space:nowrap}
+.rdate{left:75.2%;top:42.8%;width:13.2%;height:3.6%;justify-content:center;text-align:center;font-size:clamp(8.5px,1.25vw,15px);white-space:nowrap;direction:ltr}
 
 /* ضبط مكان الاسم فقط */
 .rname{
@@ -61,7 +61,8 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:b
  padding-right:4px;
 }
 
-.ramount{left:52.4%;top:63.9%;width:27.2%;height:4.2%;justify-content:center;text-align:center;font-size:clamp(11px,1.75vw,20px)}
+/* تعديل ارتفاع المبلغ ليتوسط المربع */
+.ramount{left:52.4%;top:64.6%;width:27.2%;height:3.6%;justify-content:center;text-align:center;font-size:clamp(11px,1.75vw,20px)}
 .rmethod{left:6.0%;top:63.9%;width:24.8%;height:4.2%;justify-content:center;text-align:center;font-size:clamp(11px,1.75vw,20px)}
 .rreason{left:6.0%;top:74.8%;width:70.6%;height:12.2%;align-items:flex-start;justify-content:flex-start;text-align:right;line-height:1.4;font-size:clamp(11px,1.75vw,20px)}
 .rsignature{left:2.5%;top:91.2%;width:22.0%;height:5.5%;justify-content:center;text-align:center;font-size:clamp(11px,1.7vw,19px)}
@@ -74,14 +75,15 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:b
 footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
 @media(max-width:480px){
  .printtext{font-size:clamp(10px,1.85vw,15px)}
- .rdate,.rmethod,.rsignature{font-size:clamp(9px,1.5vw,12px)}
+ .rdate{font-size:clamp(7.5px,1.15vw,11px)}
+ .rmethod,.rsignature{font-size:clamp(9px,1.5vw,12px)}
  .rname{font-size:clamp(9.5px,1.55vw,13px)}
 }
 </style>
 </head>
 <body>
 <header><h2>ركن الضيافة</h2><p>نظام إدارة سندات القبض</p></header>
-<div class="brand">إعداد وبرمجة<br>كـــ℘ــࢪي٘مۘ الشرعبي </div>
+<div class="brand">إعداد وبرمجة<br>كــ℘ــࢪي٘مۘ الشرعبي</div>
 <main>
 <section id="home">
  <div class="menu">
@@ -149,7 +151,7 @@ footer{text-align:center;color:#96702d;padding:18px;font-weight:bold}
  </div>
 </section>
 </main>
-<footer>ركن الضيافة<br>كـــ℘ــࢪي٘مۘ الشرعبي </footer>
+<footer>ركن الضيافة<br>كــ℘ــࢪي٘مۘ الشرعبي</footer>
 <script>
 const KEY='rukn_receipts_v1',NUMKEY='rukn_next_number';
 let receipts=[];
@@ -162,7 +164,7 @@ function nextNumber(){let saved=Number(localStorage.getItem(NUMKEY)||1);let high
 function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function newReceipt(){currentId=null;currentNumber=nextNumber();el('number').value=currentNumber;el('date').value=localDate();el('name').value='';el('amount').value='';el('method').value='نقداً';el('reason').value='';el('signature').value='';updatePreview();page('editor');}
 function values(){return{number:currentNumber,date:el('date').value,name:el('name').value.trim(),amount:el('amount').value.trim(),method:el('method').value,reason:el('reason').value.trim(),signature:el('signature').value.trim()};}
-function displayDate(value){if(!value)return'';const p=value.split('-');return p.length===3?p[2]+' / '+p[1]+' / '+p[0]:value;}
+function displayDate(value){if(!value)return'';const p=value.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:value;}
 function renderReceipt(prefix,v){
  const fields={
   number:v.number,
